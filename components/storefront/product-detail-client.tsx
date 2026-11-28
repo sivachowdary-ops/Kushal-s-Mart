@@ -237,7 +237,7 @@ export function ProductDetailClient({ initialProduct }: ProductDetailClientProps
               {/* Main Active Image */}
               {activeImages.length > 0 ? (
                 <img
-                  src={activeImages[selectedImage] || activeImages[0]}
+                  src={cloudinarySized(activeImages[selectedImage] || activeImages[0], 700)}
                   alt={product.name}
                   loading="eager"
                   decoding="async"

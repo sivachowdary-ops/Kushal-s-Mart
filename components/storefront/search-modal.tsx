@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, X, Loader2, ArrowRight, Package } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
+import { cloudinarySized } from "@/lib/image-url";
 
 interface SearchProduct {
   id: string;
@@ -211,7 +212,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                       <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-50 border border-gray-100 p-1">
                         {displayImg ? (
                           <img
-                            src={displayImg}
+                            src={cloudinarySized(displayImg, 200)} loading="lazy"
                             alt={product.name}
                             className="h-full w-full object-contain transition-transform group-hover:scale-105"
                           />

@@ -6,6 +6,7 @@ import { isRtcCourier } from "@/lib/shipping";
 import { orderDeliveryOf } from "@/lib/delivery-options";
 import { orderCodOf } from "@/lib/cod";
 import { RtcShipmentBox } from "@/components/storefront/rtc-shipment-box";
+import { cloudinarySized } from "@/lib/image-url";
 
 interface OrderItem {
   id: string;
@@ -164,7 +165,7 @@ function OrderCard({ order }: { order: TrackedOrder }) {
             {(order.order_items || order.items || []).slice(0, expanded ? undefined : 2).map((item) => (
               <div key={item.id} className="flex items-center gap-3 py-2 border-b border-gray-100 last:border-0">
                 {item.image ? (
-                  <img src={item.image} alt={item.product_name} className="h-10 w-10 rounded-lg object-contain bg-gray-50 border border-gray-100 shrink-0" />
+                  <img src={cloudinarySized(item.image, 200)} loading="lazy" alt={item.product_name} className="h-10 w-10 rounded-lg object-contain bg-gray-50 border border-gray-100 shrink-0" />
                 ) : (
                   <div className="h-10 w-10 rounded-lg bg-gray-100 shrink-0 flex items-center justify-center">
                     <Package className="h-5 w-5 text-gray-400" />

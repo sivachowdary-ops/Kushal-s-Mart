@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Plus, Search, Edit, Trash2, Tag, AlertCircle, Cloud } from "lucide-react";
 import { supabase } from "@/lib/supabase-client";
+import { cloudinarySized } from "@/lib/image-url";
 
 /** Stock pill: red when sold out, amber when any variant is at or below its limit. */
 function StockBadge({ product }: { product: AdminProduct }) {
@@ -273,7 +274,7 @@ function ProductsList() {
                   <Link href={`/admin/products/${product.id}`} className="flex min-w-0 flex-1 items-center gap-3">
                     <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
                       {product.images && product.images[0] ? (
-                        <img src={product.images[0]} alt={product.name} className="h-full w-full object-cover" />
+                        <img src={cloudinarySized(product.images[0], 200)} loading="lazy" alt={product.name} className="h-full w-full object-cover" />
                       ) : (
                         <div className="flex h-full items-center justify-center text-slate-400">
                           <Tag className="h-6 w-6" />
@@ -333,7 +334,7 @@ function ProductsList() {
                           <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
                             {product.images && product.images[0] ? (
                               <img
-                                src={product.images[0]}
+                                src={cloudinarySized(product.images[0], 200)} loading="lazy"
                                 alt={product.name}
                                 className="h-full w-full object-cover"
                               />

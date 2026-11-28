@@ -6,6 +6,7 @@ import { Trash2, ArrowRight, ShoppingBag, ShieldCheck, Truck, Plus, Minus } from
 import { useCart, getMaxQuantity } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { CartNotice } from "@/components/storefront/cart-notice";
+import { cloudinarySized } from "@/lib/image-url";
 
 export default function CartPage() {
   const { cartItems, cartCount, subtotal, updateQuantity, removeFromCart, isLoaded, syncCartWithCatalog } = useCart();
@@ -43,7 +44,7 @@ export default function CartPage() {
                     <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-gray-50 p-2 border border-gray-100 flex items-center justify-center">
                       {item.image ? (
                         <img
-                          src={item.image}
+                          src={cloudinarySized(item.image, 200)} loading="lazy"
                           alt={item.name}
                           className="h-full w-full object-contain"
                         />

@@ -7,6 +7,7 @@ import { X, Trash2, ShoppingBag, Plus, Minus, ArrowRight, ShieldCheck } from "lu
 import { useCart, getMaxQuantity } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { CartNotice } from "@/components/storefront/cart-notice";
+import { cloudinarySized } from "@/lib/image-url";
 
 export function CartDrawer() {
   const router = useRouter();
@@ -77,7 +78,7 @@ export function CartDrawer() {
                   {/* Thumbnail */}
                   <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-gray-50 p-2 border border-gray-100 flex items-center justify-center">
                     {item.image ? (
-                      <img src={item.image} alt={item.name} className="h-full w-full object-contain" />
+                      <img src={cloudinarySized(item.image, 200)} loading="lazy" alt={item.name} className="h-full w-full object-contain" />
                     ) : (
                       <ShoppingBag className="h-6 w-6 text-gray-300" />
                     )}

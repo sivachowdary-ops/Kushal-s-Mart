@@ -30,7 +30,7 @@ interface ProductSlide {
   caption?: string;
 }
 
-const CLOUDINARY = "https://res.cloudinary.com/tj31l4q8/image/upload/f_auto,q_auto,w_900/kushals-mart/products";
+const CLOUDINARY = "https://res.cloudinary.com/am3heba5/image/upload/f_auto,q_auto,w_900/kushals-mart/products";
 
 // Each banner reads like a toy box: the brand colour is the box, the real catalogue photo sits in a light
 // display window, and the scale is the sticker on the window's corner.

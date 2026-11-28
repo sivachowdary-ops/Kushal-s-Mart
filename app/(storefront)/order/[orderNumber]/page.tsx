@@ -6,6 +6,7 @@ import { CheckCircle2, Package, ArrowRight, Truck, MapPin, ShoppingBag, RotateCc
 import { formatPrice } from "@/lib/utils";
 import { loadOrderSummary } from "@/lib/order-summary";
 import { DELIVERY_CHOICES, orderDeliveryOf } from "@/lib/delivery-options";
+import { cloudinarySized } from "@/lib/image-url";
 
 interface OrderStatus {
   status: string;
@@ -315,7 +316,7 @@ export default function OrderConfirmationPage({
                 {items.map((item) => (
                   <div key={item.id} className="flex items-center gap-3.5 pt-3 first:pt-0">
                     {item.image ? (
-                      <img src={item.image} alt={item.product_name} className="h-14 w-14 object-contain rounded-xl bg-white p-1 border border-gray-200/80 shrink-0" />
+                      <img src={cloudinarySized(item.image, 200)} loading="lazy" alt={item.product_name} className="h-14 w-14 object-contain rounded-xl bg-white p-1 border border-gray-200/80 shrink-0" />
                     ) : (
                       <div className="h-14 w-14 rounded-xl bg-white border border-gray-200/80 flex items-center justify-center shrink-0">
                         <Package className="h-6 w-6 text-gray-300" />

@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { STORE_BRANCHES, getStoreBranch } from "@/lib/stores";
 import { KotReceipt, printKot } from "@/components/admin/kot-receipt";
+import { cloudinarySized } from "@/lib/image-url";
 
 interface CartItem {
   product: AdminProduct;
@@ -631,7 +632,7 @@ export default function StandalonePOSPage() {
                     <div className="aspect-square w-full rounded-xl bg-gray-100 mb-2.5 overflow-hidden flex items-center justify-center relative">
                       {product.images && product.images.length > 0 ? (
                         <img
-                          src={product.images[0]}
+                          src={cloudinarySized(product.images[0], 360)} loading="lazy"
                           alt={product.name}
                           className="h-full w-full object-cover"
                         />

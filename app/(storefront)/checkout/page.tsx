@@ -10,6 +10,7 @@ import { saveOrderSummary } from "@/lib/order-summary";
 import { CartNotice } from "@/components/storefront/cart-notice";
 import { DELIVERY_CHOICES, PICKUP_AREAS, findPickupPoint, type DeliveryChoice } from "@/lib/delivery-options";
 import { COD_ADVANCE_PERCENT, COD_FEE, COD_MIN_ORDER, codBreakdown, isCodEligible, type PaymentOption } from "@/lib/cod";
+import { cloudinarySized } from "@/lib/image-url";
 
 const INDIAN_STATES = [
   "Andhra Pradesh",
@@ -759,7 +760,7 @@ function CheckoutContent() {
                 <div key={item.id} className="flex items-center gap-3 pb-3 border-b border-gray-100 last:border-0 last:pb-0">
                   <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-gray-50 p-1.5 border border-gray-100">
                     {item.image ? (
-                      <img src={item.image} alt={item.name} className="h-full w-full object-contain" />
+                      <img src={cloudinarySized(item.image, 200)} loading="lazy" alt={item.name} className="h-full w-full object-contain" />
                     ) : (
                       <div className="h-full w-full flex items-center justify-center text-gray-300">
                         <ShoppingBag className="h-5 w-5" />

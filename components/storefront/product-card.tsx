@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
-import { cloudinarySized } from "@/lib/image-url";
+import { cloudinarySized, cloudinarySrcSet } from "@/lib/image-url";
 
 import { useCart } from "@/lib/cart-context";
 import { ColorSwatchSelector, SwatchVariant } from "@/components/storefront/color-swatch-selector";
@@ -100,6 +100,9 @@ export function ProductCard({
           {displayImage ? (
             <img
               src={cloudinarySized(displayImage, 480)}
+              // The picture box is ~140-165 px wide on phones and ~180-220 px from sm up
+              srcSet={cloudinarySrcSet(displayImage, [240, 360, 480])}
+              sizes="(max-width: 639px) 165px, 220px"
               alt={name}
               className={`mx-auto h-28 sm:h-44 w-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 ${isSoldOut ? "opacity-50 grayscale" : ""}`}
               loading="lazy"
