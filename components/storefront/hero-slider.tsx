@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { Banknote, Bus, Pause, Phone, Play, Truck, Wallet } from "lucide-react";
-import { useDiwaliOffer } from "@/lib/use-diwali-offer";
+import { NEW_YEAR_OFFER } from "@/lib/offers";
+import { useNewYearOffer } from "@/lib/use-new-year-offer";
 import { COD_ADVANCE_PERCENT, COD_FEE, COD_MIN_ORDER } from "@/lib/cod";
 
 type Theme = "light" | "dark"; // text colour on the coloured box
@@ -84,25 +85,24 @@ const SLIDES: ProductSlide[] = [
   },
 ];
 
-// First slide while the offer runs (dates in lib/offers.ts). Razorpay applies the discount,
-// so the copy has to say that the price drops at payment, not on the site.
-const DIWALI_SLIDE: ProductSlide = {
-  id: "diwali",
-  tab: { label: "Diwali", hint: "10% off when you pay" },
-  // The dots are a string of lights along the top edge
-  field: "bg-[#4A0D4F] bg-[radial-gradient(circle,#FFC21A_3px,transparent_4px)] bg-[length:26px_16px] bg-[position:0_8px] bg-repeat-x",
+// First slide while the offer runs (dates in lib/offers.ts). The body is hidden on phones,
+// so the code and the pay-in-full rule have to be in the kicker and the sticker.
+const NEW_YEAR_SLIDE: ProductSlide = {
+  id: "new-year",
+  tab: { label: "20% off", hint: `Code ${NEW_YEAR_OFFER.code}` },
+  field: "new-year-confetti bg-[#1D1A5B]",
   theme: "light",
-  kicker: "Diwali offer, applied when you pay",
-  title: ["Every product", "10% off."],
+  kicker: `Use code ${NEW_YEAR_OFFER.code} and pay in full online`,
+  title: ["Every product", `${NEW_YEAR_OFFER.percent}% off.`],
   titleAccent: "text-[#FFC21A]",
-  body: "RC cars, diecast and more. Your 10% comes off on the Razorpay payment page when you pay online.",
+  body: "New Year offer, 31 December and 1 January only. Enter the code at checkout. It doesn't work with Cash on Delivery.",
   cta: { label: "Shop the offer", href: "/shop", className: "bg-[#FFC21A] text-[#111625] hover:bg-yellow-300" },
   secondary: { label: "Shop RC cars", href: "/category/rc-cars" },
   images: [
     { src: "/products/polo-drift-red-1.webp", alt: "1/24 Polo RC drift car", className: "w-[50%] translate-y-[8%]" },
     { src: "/products/thar-rox-yellow-1.webp", alt: "Thar Rox 1:18 RC car", className: "w-[44%] -translate-y-[8%]" },
   ],
-  sticker: { big: "10% off", small: "when you pay", className: "bg-[#FFC21A] text-[#111625] -rotate-3" },
+  sticker: { big: NEW_YEAR_OFFER.code, small: "code at checkout", className: "bg-[#FFC21A] text-[#111625] -rotate-3" },
 };
 
 const DELIVERY_TAB = { label: "Delivery", hint: "APSRTC pickup in 24–48 hrs" };
@@ -325,9 +325,9 @@ function DeliveryPoster() {
 
 /** Homepage hero carousel. `offerActive` is the server's answer, so the first paint already has the right slides. */
 export function HeroSlider({ offerActive = false }: { offerActive?: boolean }) {
-  const diwali = useDiwaliOffer(offerActive);
+  const newYear = useNewYearOffer(offerActive);
   // The key restarts the carousel from its first slide when the offer starts or ends
-  return <Carousel key={diwali ? "diwali" : "regular"} slides={diwali ? [DIWALI_SLIDE, ...SLIDES] : SLIDES} />;
+  return <Carousel key={newYear ? "new-year" : "regular"} slides={newYear ? [NEW_YEAR_SLIDE, ...SLIDES] : SLIDES} />;
 }
 
 /** The product posters plus the APSRTC delivery poster, with a labelled tab strip. */

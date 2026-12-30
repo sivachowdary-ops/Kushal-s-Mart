@@ -5,6 +5,7 @@ import { createRazorpayOrder } from "@/lib/razorpay";
 import { generateOrderNumber, isOrderNumberClash } from "@/lib/order-number";
 import { findPickupPoint, isDeliveryChoice } from "@/lib/delivery-options";
 import { COD_MIN_ORDER, codBreakdown, isCodEligible, isPaymentOption } from "@/lib/cod";
+import { NEW_YEAR_OFFER, couponDiscount, isNewYearOfferActive, normalizeCoupon } from "@/lib/offers";
 
 interface OrderItemRecord {
   id?: string;
@@ -228,8 +229,25 @@ export async function POST(request: Request) {
       );
     }
     const cod = paymentOption === "cod" ? codBreakdown(subtotal) : null;
-    const orderTotal = cod ? cod.total : subtotal;
-    const payNow = cod ? cod.advance : subtotal; // what Razorpay charges now
+
+    // ── Coupon: checked here, never trusted from the page (lib/offers.ts) ───
+    // coupon_error tells the checkout page to remove the code and show the full price
+    const coupon = normalizeCoupon(body.coupon_code);
+    if (coupon) {
+      const couponError =
+        coupon !== NEW_YEAR_OFFER.code
+          ? "This coupon code isn't valid"
+          : !isNewYearOfferActive()
+          ? `${NEW_YEAR_OFFER.code} isn't active right now, so the full price applies`
+          : cod
+          ? `${NEW_YEAR_OFFER.code} works only when you pay the full amount online`
+          : null;
+      if (couponError) return NextResponse.json({ error: couponError, coupon_error: true }, { status: 400 });
+    }
+    const discount = coupon ? couponDiscount(subtotal) : 0;
+
+    const orderTotal = cod ? cod.total : subtotal - discount;
+    const payNow = cod ? cod.advance : orderTotal; // what Razorpay charges now
 
     const now = new Date().toISOString();
     const orderId = `ord-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -253,7 +271,7 @@ export async function POST(request: Request) {
           customerEmail,
           shippingAddress,
           subtotal,
-          discount: 0,
+          discount,
           total: orderTotal,
           paymentStatus: "PENDING",
           paymentMode: cod ? "cod" : "prepaid",
@@ -304,6 +322,7 @@ export async function POST(request: Request) {
           order_id: order.id,
           order_number: orderNumber,
           customer_name: customerName,
+          ...(coupon ? { coupon } : {}),
         },
       });
 
@@ -340,6 +359,7 @@ export async function POST(request: Request) {
         razorpay_order_id: razorpayOrderId,
         amount: payNow,
         order_total: orderTotal,
+        discount,
         cod_balance: cod ? cod.balance : 0,
         currency: "INR",
         key_id: keyId,

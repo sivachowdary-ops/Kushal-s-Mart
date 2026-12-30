@@ -36,6 +36,7 @@ interface FullOrder {
   } | null;
   total: number; // charged online (the advance for COD)
   codBalance?: number; // to pay at the door (COD only)
+  discount?: number; // taken off by a coupon
   order_items: OrderItem[];
 }
 
@@ -101,6 +102,7 @@ export default function OrderConfirmationPage({
       shipping_address: summary.shippingAddress,
       total: summary.total,
       codBalance: summary.codBalance,
+      discount: summary.discount,
       order_items: summary.items.map((item, idx) => ({
         id: `${orderNumber}-${idx}`,
         product_name: item.name,
@@ -342,6 +344,12 @@ export default function OrderConfirmationPage({
                     <span>Shipping</span>
                     <span className="text-emerald-600 font-bold">FREE</span>
                   </div>
+                  {order.discount ? (
+                    <div className="flex justify-between text-emerald-700">
+                      <span>Coupon discount</span>
+                      <span className="font-bold">−{formatPrice(order.discount)}</span>
+                    </div>
+                  ) : null}
                   <div className="border-t border-gray-200/80 pt-2 flex justify-between text-sm sm:text-base font-extrabold text-gray-900">
                     <span>{order.codBalance ? "Paid Online (Advance)" : "Total Paid"}</span>
                     <span className="text-red-600">{formatPrice(order.total)}</span>

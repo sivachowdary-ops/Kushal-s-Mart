@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { DIWALI_OFFER, isDiwaliOfferActive } from "@/lib/offers";
+import { NEW_YEAR_OFFER, isNewYearOfferActive } from "@/lib/offers";
 
 const MAX_TIMEOUT_MS = 2_147_483_647; // setTimeout's limit, about 24 days
 
@@ -9,7 +9,7 @@ const MAX_TIMEOUT_MS = 2_147_483_647; // setTimeout's limit, about 24 days
 function subscribe(onChange: () => void) {
   let timer: ReturnType<typeof setTimeout>;
   const schedule = () => {
-    const next = [DIWALI_OFFER.startsAt, DIWALI_OFFER.endsAt].find((t) => t > Date.now());
+    const next = [NEW_YEAR_OFFER.startsAt, NEW_YEAR_OFFER.endsAt].find((t) => t > Date.now());
     if (next === undefined) return;
     timer = setTimeout(() => {
       onChange();
@@ -25,9 +25,9 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * True while the Diwali offer runs, and flips by itself at 12am for someone already on the page.
+ * True while the New Year offer runs, and flips by itself at 12am for someone already on the page.
  * `serverActive` is what the server rendered, so the first paint matches and the banner doesn't flash.
  */
-export function useDiwaliOffer(serverActive = false): boolean {
-  return useSyncExternalStore(subscribe, () => isDiwaliOfferActive(), () => serverActive);
+export function useNewYearOffer(serverActive = false): boolean {
+  return useSyncExternalStore(subscribe, () => isNewYearOfferActive(), () => serverActive);
 }

@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ShieldCheck, Lock, Truck, Bus, ArrowLeft, ShoppingBag, CreditCard, AlertCircle, Zap, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, Lock, Truck, Bus, ArrowLeft, ShoppingBag, CreditCard, AlertCircle, Zap, CheckCircle2, TicketPercent } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { saveOrderSummary } from "@/lib/order-summary";
@@ -11,6 +11,8 @@ import { CartNotice } from "@/components/storefront/cart-notice";
 import { DELIVERY_CHOICES, PICKUP_AREAS, findPickupPoint, type DeliveryChoice } from "@/lib/delivery-options";
 import { COD_ADVANCE_PERCENT, COD_FEE, COD_MIN_ORDER, codBreakdown, isCodEligible, type PaymentOption } from "@/lib/cod";
 import { cloudinarySized } from "@/lib/image-url";
+import { NEW_YEAR_OFFER, couponDiscount, normalizeCoupon } from "@/lib/offers";
+import { useNewYearOffer } from "@/lib/use-new-year-offer";
 
 const INDIAN_STATES = [
   "Andhra Pradesh",
@@ -108,7 +110,23 @@ function CheckoutContent() {
   const codAllowed = isCodEligible(activeSubtotal, deliveryChoice);
   const paymentOption: PaymentOption = codAllowed ? paymentChoice : "full";
   const cod = paymentOption === "cod" ? codBreakdown(activeSubtotal) : null;
-  const payNow = cod ? cod.advance : activeSubtotal;
+
+  // Coupon: only for paying in full online, only while the offer runs. The server checks it again (lib/offers.ts)
+  const offerActive = useNewYearOffer();
+  const [couponInput, setCouponInput] = useState("");
+  const [couponApplied, setCouponApplied] = useState(false);
+  const [couponError, setCouponError] = useState("");
+  const couponOn = offerActive && couponApplied;
+  const fullPrice = activeSubtotal - (couponOn ? couponDiscount(activeSubtotal) : 0);
+  const discount = cod ? 0 : activeSubtotal - fullPrice;
+  const payNow = cod ? cod.advance : fullPrice;
+
+  const applyCoupon = (): boolean => {
+    const valid = normalizeCoupon(couponInput) === NEW_YEAR_OFFER.code;
+    setCouponApplied(valid);
+    setCouponError(valid ? "" : couponInput.trim() ? "This coupon code isn't valid. Check the spelling." : "Enter your coupon code.");
+    return valid;
+  };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -175,6 +193,16 @@ function CheckoutContent() {
       return;
     }
 
+    // A code typed but not applied: show the new total first, so the customer pays the price they see
+    if (offerActive && !couponApplied && couponInput.trim()) {
+      setErrorMessage(
+        applyCoupon()
+          ? "Your coupon is now applied. Check the new total, then pay."
+          : "The coupon code isn't valid. Correct it or clear the box, then pay."
+      );
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -189,6 +217,7 @@ function CheckoutContent() {
           delivery_choice: deliveryChoice,
           pickup_point: pickup?.point,
           payment_option: paymentOption,
+          coupon_code: discount > 0 ? NEW_YEAR_OFFER.code : undefined,
           shipping_address: isPickup
             ? undefined
             : {
@@ -210,7 +239,14 @@ function CheckoutContent() {
       });
 
       const orderData = await orderRes.json();
-      if (!orderRes.ok) throw new Error(orderData.error || "Failed to create order");
+      if (!orderRes.ok) {
+        // e.g. the offer ended while this page was open: go back to the full price before they retry
+        if (orderData.coupon_error) {
+          setCouponApplied(false);
+          setCouponInput("");
+        }
+        throw new Error(orderData.error || "Failed to create order");
+      }
 
       const { order_id: orderId, order_number: orderNumber } = orderData;
       router.prefetch(`/order/${orderNumber}`);
@@ -220,6 +256,7 @@ function CheckoutContent() {
         orderNumber,
         total: orderData.amount,
         orderTotal: orderData.order_total,
+        discount: orderData.discount || undefined,
         codBalance: orderData.cod_balance || undefined,
         customerName: formData.customerName.trim(),
         customerPhone: formData.customerPhone.trim(),
@@ -677,7 +714,7 @@ function CheckoutContent() {
                       {
                         key: "full" as const,
                         title: "Pay full amount online",
-                        line: `${formatPrice(activeSubtotal)} now · no COD charge`,
+                        line: `${formatPrice(fullPrice)} now · no COD charge`,
                         detail: "UPI, cards or net banking",
                       },
                       {
@@ -778,12 +815,84 @@ function CheckoutContent() {
               ))}
             </div>
 
+            {/* Coupon: only on the page while the offer runs */}
+            {offerActive && (
+              <div className="border-t border-gray-100 pt-4">
+                {couponApplied ? (
+                  <div className={`rounded-2xl border-2 p-3 ${cod ? "border-amber-300 bg-amber-50" : "border-emerald-200 bg-emerald-50"}`}>
+                    <div className="flex items-center justify-between gap-3">
+                      <p className={`flex items-center gap-2 text-sm font-extrabold ${cod ? "text-amber-900" : "text-emerald-800"}`}>
+                        <TicketPercent className="h-5 w-5 shrink-0" />
+                        {cod ? `${NEW_YEAR_OFFER.code} needs full online payment` : `${NEW_YEAR_OFFER.code} applied, ${NEW_YEAR_OFFER.percent}% off`}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => { setCouponApplied(false); setCouponInput(""); }}
+                        className="min-h-11 shrink-0 px-2 text-xs font-bold text-gray-700 underline hover:text-black cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    {cod && (
+                      <button
+                        type="button"
+                        onClick={() => setPaymentChoice("full")}
+                        className="mt-1 min-h-11 w-full rounded-xl bg-[#111625] px-4 text-xs font-bold text-white hover:bg-black cursor-pointer"
+                      >
+                        Pay {formatPrice(fullPrice)} online and save {formatPrice(activeSubtotal - fullPrice)}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <label htmlFor="couponCode" className="mb-1 block text-xs font-bold text-gray-700">Coupon code</label>
+                    <div className="flex gap-2">
+                      <input
+                        id="couponCode"
+                        type="text"
+                        autoComplete="off"
+                        autoCapitalize="characters"
+                        spellCheck={false}
+                        maxLength={30}
+                        placeholder="Enter code"
+                        value={couponInput}
+                        onChange={(e) => { setCouponInput(e.target.value); setCouponError(""); }}
+                        onKeyDown={(e) => {
+                          // Enter applies the code instead of submitting the payment form
+                          if (e.key === "Enter") { e.preventDefault(); applyCoupon(); }
+                        }}
+                        aria-invalid={!!couponError}
+                        aria-describedby="couponHint"
+                        className="min-h-11 w-full min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-3 text-sm font-semibold uppercase text-gray-900 placeholder:normal-case focus:border-black focus:bg-white focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={applyCoupon}
+                        className="min-h-11 shrink-0 rounded-2xl bg-[#111625] px-5 text-sm font-bold text-white hover:bg-black transition-colors cursor-pointer"
+                      >
+                        Apply
+                      </button>
+                    </div>
+                    <p id="couponHint" role={couponError ? "alert" : undefined} className={`mt-1.5 text-xs font-semibold ${couponError ? "text-red-700" : "text-gray-500"}`}>
+                      {couponError || `${NEW_YEAR_OFFER.code} takes ${NEW_YEAR_OFFER.percent}% off when you pay in full online.`}
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+
             {/* Totals */}
             <div className="space-y-2 text-xs font-semibold text-gray-600 border-t border-gray-100 pt-4">
               <div className="flex justify-between">
                 <span>Subtotal</span>
                 <span className="font-bold text-gray-900">{formatPrice(activeSubtotal)}</span>
               </div>
+              {discount > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <span>Coupon {NEW_YEAR_OFFER.code}</span>
+                  <span className="font-bold">−{formatPrice(discount)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-emerald-700">
                 <span>{deliveryChoice ? `${DELIVERY_CHOICES[deliveryChoice].label} (${DELIVERY_CHOICES[deliveryChoice].eta})` : "Delivery"}</span>
                 <span className="font-bold uppercase">FREE</span>
@@ -812,7 +921,7 @@ function CheckoutContent() {
             ) : (
               <div className="border-t border-gray-100 pt-4 flex justify-between items-baseline">
                 <span className="font-extrabold text-base text-gray-900">Total Payable</span>
-                <span className="font-extrabold text-2xl text-red-600">{formatPrice(activeSubtotal)}</span>
+                <span className="font-extrabold text-2xl text-red-600">{formatPrice(fullPrice)}</span>
               </div>
             )}
 

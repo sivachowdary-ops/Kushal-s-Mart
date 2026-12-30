@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Phone, X } from "lucide-react";
-import { useDiwaliOffer } from "@/lib/use-diwali-offer";
+import { useNewYearOffer } from "@/lib/use-new-year-offer";
 
 // Once per visit: sessionStorage clears when the visitor closes the site, so it shows again next time
 const STORAGE_KEY = "km_apsrtc_popup_seen";
 
 /** Once-per-visit announcement: 24–48 hour APSRTC pickup in Andhra Pradesh & Hyderabad, home delivery 4–7 days. */
 export function DeliveryPopup() {
-  const offerActive = useDiwaliOffer();
+  const offerActive = useNewYearOffer();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -37,7 +37,7 @@ export function DeliveryPopup() {
     } catch {}
   }
 
-  // The Diwali pop-up takes this one's place while the offer runs, so visitors never get two at once
+  // The New Year pop-up takes this one's place while the offer runs, so visitors never get two at once
   if (!open || offerActive) return null;
 
   return (

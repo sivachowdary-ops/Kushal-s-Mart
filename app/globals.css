@@ -101,3 +101,14 @@ h1, h2, h3, h4, h5, h6 {
     animation: none;
   }
 }
+
+/* New Year offer banner and pop-up: a thin strip of confetti along the top edge, clear of the text */
+.new-year-confetti {
+  background-image:
+    radial-gradient(circle at 12px 14px, #ffc21a 3.5px, transparent 4px),
+    radial-gradient(circle at 38px 6px, #ff6b5e 3px, transparent 3.5px),
+    radial-gradient(circle at 63px 17px, #7fd6c2 3px, transparent 3.5px),
+    radial-gradient(circle at 88px 8px, #ffffff 2.5px, transparent 3px);
+  background-size: 104px 24px;
+  background-repeat: repeat-x;
+}
